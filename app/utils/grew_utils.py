@@ -289,7 +289,7 @@ class GrewService:
                 'edges':…
             })
         """
-        user_ids = GrewService.get_search_user_ids(user_type, other_user)
+        user_ids = GrewService.get_user_ids(user_type, other_user)
         data = {
             "project_id": project_id,
             "request": request,
@@ -312,7 +312,7 @@ class GrewService:
             other_user (str)
 
         """
-        user_ids = GrewService.get_search_user_ids(user_type, other_user)
+        user_ids = GrewService.get_user_ids(user_type, other_user)
         data = {
             "project_id": project_id,
             "package": package,
@@ -331,13 +331,6 @@ class GrewService:
             if not DRAFT_USER_PATTERN.match(result["user_id"])
         ]
 
-    @staticmethod
-    def get_search_user_ids(user_type: str, other_user: str):
-        user_ids = GrewService.get_user_ids(user_type, other_user)
-        if isinstance(user_ids, dict) and "__last__" in user_ids["one"]:
-            return {"one_non_draft": user_ids["one"]}
-        return user_ids
-    
     @staticmethod
     def get_relation_table(project_id: str, sample_ids, user_type, other_user):
         """_summary_
