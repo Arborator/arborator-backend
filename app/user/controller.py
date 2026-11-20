@@ -81,4 +81,5 @@ class SendEmailResource(Resource):
         role = data.get("role")
         project_name = data.get("projectName")
 
-        EmailService.send_email_to_user(username, role, project_name)
+        sent = EmailService.send_email_to_user(username, role, project_name)
+        return {"sent": sent}, 200
