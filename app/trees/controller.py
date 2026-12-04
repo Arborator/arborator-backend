@@ -264,7 +264,9 @@ class UserTreesResource(Resource):
         )
 
         if username != current_user.username and not is_owned_draft:
-            abort(403, f"You can only delete your own trees, not {username}'s trees")
+            project = ProjectService.get_by_name(project_name)
+            ProjectService.check_if_project_exist(project)
+            ProjectAccessService.check_admin_access(project.id)
         
         data = {"project_id": project_name,  "sample_id": sample_name, "sent_ids": "[]","user_id": username, }
         grew_request("eraseGraphs", data)
