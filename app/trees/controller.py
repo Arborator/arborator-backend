@@ -273,6 +273,49 @@ class UserTreesResource(Resource):
         LastAccessService.update_last_access_per_user_and_project(current_user.id, project_name, "write")  
 
 
+@api.route("/<string:project_name>/samples/<string:sample_name>/trees/copy", methods=["POST"])
+class CopyUserTreesResource(Resource):
+    
+    def post(self, project_name: str, sample_name: str):
+        """Copy trees from one user to another"""
+        data = request.get_json() or {}
+        from_user = data.get("fromUser")
+        to_user = data.get("toUser")
+        
+        if not from_user or not to_user:
+            abort(400, "fromUser and toUser are required")
+        
+        if from_user == to_user:
+            abort(400, "fromUser and toUser cannot be the same")
+        
+        # Check permissions: only admins can copy trees
+        project = ProjectService.get_by_name(project_name)
+        ProjectService.check_if_project_exist(project)
+        ProjectAccessService.check_admin_access(project.id)
+        
+        # Get all trees from the source user
+        grew_sample_trees = GrewService.get_sample_trees(project_name, sample_name)
+        sample_trees = TreeService.samples_to_trees(grew_sample_trees, sample_name)
+        
+        # Copy each tree from source user to destination user
+        for sent_id, sentence_data in sample_trees.items():
+            if from_user in sentence_data.get("conlls", {}):
+                tree_data = sentence_data["conlls"][from_user]
+                # Update the user_id metadata in the CONLL
+                tree_data = changeMetaFieldInSentenceConllu(tree_data, "user_id", to_user)
+                copy_data = {
+                    "project_id": project_name,
+                    "sample_id": sample_name,
+                    "user_id": to_user,
+                    "conll_graph": tree_data,
+                }
+                grew_request("saveGraph", data=copy_data)
+        
+        LastAccessService.update_last_access_per_user_and_project(current_user.id, project_name, "write")
+        
+        return {"status": "ok"}
+
+
 @api.route("/<string:project_name>/samples/<string:sample_name>/trees/draft")
 class DraftTreeResource(Resource):
 
