@@ -17,7 +17,6 @@ class ProjectSchema(Schema):
     contactOwner = fields.String(attribute="contact_owner")
     diffMode = fields.Boolean(attribute="diff_mode")
     diffUserId = fields.String(attribute="diff_user_id")
-    collaborativeMode = fields.Boolean(attribute="collaborative_mode")
 
 
 class ProjectExtendedSchema(ProjectSchema):

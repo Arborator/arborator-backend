@@ -71,7 +71,6 @@ class SampleTreesResource(Resource):
         grew_sample_trees = GrewService.get_sample_trees(project_name, sample_name)
 
         blind_annotation_mode = project.blind_annotation_mode
-        collaborative_mode = project.collaborative_mode
 
         project_access = 0
         blind_annotation_level = 4
@@ -86,11 +85,6 @@ class SampleTreesResource(Resource):
                 
         if project.visibility == 0 and project_access == 0 and not current_user.super_admin:
             abort(403, "The project is not visible and you don't have the right privileges")
-
-        # if not collaborative mode only validated trees are visible
-        if not collaborative_mode:
-            sample_trees = TreeService.samples_to_trees(grew_sample_trees, sample_name)
-            sample_trees = TreeService.restrict_trees(sample_trees, [VALIDATED])
 
         if blind_annotation_mode:
             blind_annotation_level_obj = SampleBlindAnnotationLevelService.get_by_sample_name(
