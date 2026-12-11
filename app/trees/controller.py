@@ -327,6 +327,34 @@ class CopyUserTreesResource(Resource):
             abort(500, f"Error during copy: {str(e)}")
 
 
+@api.route("/<string:project_name>/trees/copy/overlap", methods=["POST"])
+class CopyUserTreesOverlapResource(Resource):
+
+    def post(self, project_name: str):
+        data = request.get_json() or {}
+        from_user = data.get("fromUser")
+        to_user = data.get("toUser")
+        sample_names = data.get("sampleNames", [])
+
+        if not from_user or not to_user:
+            abort(400, "fromUser and toUser are required")
+
+        project = ProjectService.get_by_name(project_name)
+        ProjectService.check_if_project_exist(project)
+        ProjectAccessService.check_admin_access(project.id)
+
+        overwritten = 0
+        for sample_name in sample_names:
+            grew_sample_trees = GrewService.get_sample_trees(project_name, sample_name)
+            sample_trees = TreeService.samples_to_trees(grew_sample_trees, sample_name)
+            overwritten += sum(
+                1
+                for sentence_data in sample_trees.values()
+                if from_user in sentence_data.get("conlls", {}) and to_user in sentence_data.get("conlls", {})
+            )
+        return {"count": overwritten}
+
+
 @api.route("/<string:project_name>/samples/<string:sample_name>/trees/draft")
 class DraftTreeResource(Resource):
 
