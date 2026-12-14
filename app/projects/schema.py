@@ -17,7 +17,6 @@ class ProjectSchema(Schema):
     contactOwner = fields.String(attribute="contact_owner")
     diffMode = fields.Boolean(attribute="diff_mode")
     diffUserId = fields.String(attribute="diff_user_id")
-    collaborativeMode = fields.Boolean(attribute="collaborative_mode")
 
 
 class ProjectExtendedSchema(ProjectSchema):
@@ -26,9 +25,7 @@ class ProjectExtendedSchema(ProjectSchema):
     users = fields.List(fields.String())
     ownerAvatarUrl = fields.String(attribute='owner_avatar_url')
     admins = fields.List(fields.String())
-    validators = fields.List(fields.String())
     annotators = fields.List(fields.String())
-    guests = fields.List(fields.String())
     numberSentences = fields.Integer(attribute='number_sentences')
     numberSamples = fields.Integer(attribute='number_samples')
     numberTrees = fields.Integer(attribute='number_trees')

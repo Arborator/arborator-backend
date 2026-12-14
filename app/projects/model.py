@@ -25,7 +25,6 @@ class Project(db.Model, BaseM):
     freezed = Column(Boolean, default=False)
     config = Column(String(256), nullable=True)
     language = Column(String(256), nullable=True)
-    collaborative_mode = Column(Boolean, default=True)
 
     feature = db.relationship("ProjectFeature", cascade="all,delete", backref="projects")
     meta_feature = db.relationship("ProjectMetaFeature", cascade="all,delete", backref="projects")
@@ -66,7 +65,7 @@ class ProjectAccess(db.Model):
     """Different type of user access in the project"""
     
     __tablename__ = "projectaccess"
-    ACCESS = [(1, "annotator"), (2, "validator"), (3, "admin"), (4, "guest")]
+    ACCESS = [(1, "annotator"), (2, "admin")]
     LABEL_TO_LEVEL = {v: k for k, v in dict(ACCESS).items()}
     
     id = Column(Integer, primary_key=True)

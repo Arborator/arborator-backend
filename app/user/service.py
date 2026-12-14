@@ -238,7 +238,7 @@ class EmailService:
     """Class contains method to send alert using email"""
     
     @staticmethod
-    def send_email_to_user(username: str, role: str, project_name: str):
+    def send_email_to_user(username: str, role: str, project_name: str) -> bool:
         """
         Send email to user when they are added to a new project
 
@@ -246,6 +246,9 @@ class EmailService:
             username (str)
             role (str): role of the user in the project
             project_name (str)
+
+        Returns:
+            bool: True if an email was sent, False if the user has no email address
         """
         user_email = UserService.get_by_username(username).email
     
@@ -258,8 +261,8 @@ class EmailService:
             on ArboratorGrew as a {role} role.\nHere is the link of the project
             https://arborator.grew.fr/#/projects/{project_name}\n\nBest regards,\nArboratorGrew team."""
             mail.send(mail_message)
-        else:
-            return
+            return True
+        return False
 
     @staticmethod
     def send_alert_email(title: str, alert: str):
