@@ -19,6 +19,7 @@ class ProjectInterface(TypedDict, total=False):
     contact_owner: str
     diff_user_id: str
     diff_mode: bool
+    collaborative_mode: bool
 
 
 class ProjectExtendedInterface(ProjectInterface, total=False):
