@@ -298,26 +298,23 @@ class CopyUserTreesResource(Resource):
                 grew_sample_trees = GrewService.get_sample_trees(project_name, sample_name)
                 sample_trees = TreeService.samples_to_trees(grew_sample_trees, sample_name)
                 
-                # Batch save trees (send in groups to avoid overloading)
                 trees_to_copy = []
-                for sent_id, sentence_data in sample_trees.items():
+                for sentence_data in sample_trees.values():
                     if from_user in sentence_data.get("conlls", {}):
                         tree_data = sentence_data["conlls"][from_user]
                         # Update the user_id metadata in the CONLL
                         tree_data = changeMetaFieldInSentenceConllu(tree_data, "user_id", to_user)
-                        trees_to_copy.append({
-                            "project_id": project_name,
-                            "sample_id": sample_name,
-                            "user_id": to_user,
-                            "conll_graph": tree_data,
-                        })
-                
-                # Save in batches of 50 to avoid memory issues
-                batch_size = 50
+                        trees_to_copy.append(tree_data.strip("\n"))
+
+                # saveGraph accepts several sentences in one conll_graph, so send them in chunks instead of one request per tree
+                batch_size = 200
                 for i in range(0, len(trees_to_copy), batch_size):
-                    batch = trees_to_copy[i:i + batch_size]
-                    for copy_data in batch:
-                        grew_request("saveGraph", data=copy_data)
+                    grew_request("saveGraph", data={
+                        "project_id": project_name,
+                        "sample_id": sample_name,
+                        "user_id": to_user,
+                        "conll_graph": "\n\n".join(trees_to_copy[i:i + batch_size]),
+                    })
             
             LastAccessService.update_last_access_per_user_and_project(current_user.id, project_name, "write")
             
