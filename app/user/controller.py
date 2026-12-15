@@ -3,8 +3,8 @@ import json
 import os
 from typing import List
 
-from flask import request, Response
-from flask_login import current_user, logout_user
+from flask import request, Response, abort
+from flask_login import current_user, login_required, logout_user
 from flask_accepts.decorators.decorators import responds, accepts
 from flask_restx import Namespace, Resource
 
@@ -17,17 +17,17 @@ api = Namespace("User", description="Single namespace, single entity")  # noqa
 
 
 
-@api.route("/")
-class UsersResource(Resource):
-    
-    @responds(schema=UserSchema(many=True), api=api)
-    def get(self) -> List[User]:
-        """Get the list of users in the app
+@api.route("/usernames")
+class UsernamesResource(Resource):
+
+    @login_required
+    def get(self) -> List[str]:
+        """Get the usernames of the users in the app
 
         Returns:
-            List[User]: the list of the users in the app
+            List[str]: the usernames of the users in the app
         """
-        return UserService.get_all()
+        return UserService.get_all_usernames()
 
 
 @api.route("/me")
