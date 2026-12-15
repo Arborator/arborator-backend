@@ -23,6 +23,15 @@ class UserService:
         return User.query.all()
     
     @staticmethod
+    def get_all_usernames() -> List[str]:
+        """Get the usernames of all users
+
+        Returns:
+            List[str]: list of usernames
+        """
+        return [row.username for row in User.query.with_entities(User.username).all()]
+
+    @staticmethod
     def get_super_admins_emails() -> List[str]:
         """Get super admins emails
 
@@ -33,13 +42,13 @@ class UserService:
         return [super_admin.email for super_admin in super_admins]
     
     @staticmethod
-    def get_all_emails() -> List[str]:
-        """Get all emails
+    # def get_all_emails() -> List[str]:
+    #     """Get all emails
 
-        Returns:
-            List[str]: list of users emails
-        """
-        return [user.email for user in User.query.all()]
+    #     Returns:
+    #         List[str]: list of users emails
+    #     """
+    #     return [user.email for user in User.query.all()]
 
     @staticmethod
     def get_by_id(id: str) -> User:
