@@ -24,31 +24,16 @@ BASE_TREE = "base_tree"
 VALIDATED = "validated"
 DRAFT_USER_PATTERN = re.compile(r"^(?P<owner>.+)_draft(?P<index>\d+)$")
 
-
-def user_can_write_validated_tree(project) -> bool:
-    if not current_user.is_authenticated:
-        return False
-
-    if current_user.super_admin:
-        return True
-
-    project_access = ProjectAccessService.get_by_user_id(current_user.id, project.id)
-    return bool(project_access and project_access.access_level >= 2)
-
-
 def check_tree_write_permission(project, user_id: str):
     if not current_user.is_authenticated:
         abort(403, "You must be authenticated to modify trees")
 
-    can_write_validated = user_can_write_validated_tree(project)
     is_owned_draft = bool(
         user_id
         and DRAFT_USER_PATTERN.match(user_id)
         and user_id.startswith(f"{current_user.username}_draft")
     )
-    is_allowed_target = user_id == current_user.username or is_owned_draft or (
-        user_id == VALIDATED and can_write_validated
-    )
+    is_allowed_target = user_id == current_user.username or is_owned_draft
 
     if not is_allowed_target:
         abort(403, f"You can only modify your own trees, not {user_id}'s trees")
